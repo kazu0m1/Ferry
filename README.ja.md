@@ -6,7 +6,7 @@ Ferryは、GNOME Files（Nautilus）の気持ちよいファイル操作体験�
 
 LinuxとWindowsを行き来していると、Nautilusの「必要十分で迷わない」操作感が恋しくなることがあります。Ferryは、そのギャップを埋めるために生まれました。
 
-> **現在のリリース:** v1.2.2  
+> **現在のリリース:** v1.2.3
 > **対応OS:** Windows 11  
 > **Runtime:** .NET Framework 4.8 / WPF  
 > **License:** MIT
@@ -15,7 +15,7 @@ LinuxとWindowsを行き来していると、Nautilusの「必要十分で迷わ
 
 ## ダウンロード
 
-**[Ferry v1.2.2 for Windows をダウンロード（Portable ZIP）](https://github.com/kazu0m1/Ferry/releases/latest/download/Ferry-v1.2.2-win-portable.zip)**
+**[Ferry v1.2.3 for Windows をダウンロード（Portable ZIP）](https://github.com/kazu0m1/Ferry/releases/latest/download/Ferry-v1.2.3-win-portable.zip)**
 
 インストールは不要です。ZIPを展開して `Ferry.exe` を実行してください。
 
@@ -54,7 +54,8 @@ FerryはExplorerを丸ごと置き換える巨大なファイルマネージャ�
 - **リムーバブルドライブ対応** — Ferry起動後に接続したドライブを自動反映し、安全な取り外し時は対象タブと監視を解放してから取り外し
 - **Portable Device認識** — MTP/Android端末をSidebarに表示し、クリックするとWindows Explorerで開きます
 - **Explorer互換のD&D** — FerryからWindows Explorerへの通常Moveで、destinationへ移動したitemがsource側へ残らない
-- **Paste結果の可視化** — Copy/Cut → Paste後、今回貼り付けたdestination項目が選択状態で残り、何を貼り付けたかすぐ分かる
+- **Outlookからの保存** — 添付ファイルやメール本体を貼り付け、添付ファイルをフォルダーへドラッグ＆ドロップできます。
+- **Paste結果の可視化** — 通常ファイルのCopy/Cut → Paste後、今回貼り付けたdestination項目が選択状態で残り、何を貼り付けたかすぐ分かる
 - **同一フォルダー内の複製** — Copy→Pasteで`名前 (1).ext`のような連番付き複製を作成。複数アイテムの場合はYes/Noで確認
 - **ZIP圧縮・展開** — Ferry側で進捗・ETA・Cancel・競合処理・安全確認まで管理
 - **Portable** — 設定は小さなJSON。独自DBもテレメトリもありません
@@ -93,7 +94,7 @@ To-Doを書き、必要ならMemoを書く。不要になれば行を消す。�
 
 ### A. GitHub ReleasesのPortable版
 
-1. 上記のダウンロードリンクから`Ferry-v1.2.2-win-portable.zip`をダウンロードします。
+1. 上記のダウンロードリンクから`Ferry-v1.2.3-win-portable.zip`をダウンロードします。
 2. 好きなフォルダーへ展開します。
 3. `Ferry.exe`を実行します。
 
@@ -108,7 +109,7 @@ To-Doを書き、必要ならMemoを書く。不要になれば行を消す。�
 
 Visual Studio、NuGet、別途.NET SDK、インターネット接続は不要です。
 
-## v1.2.2の初期設定
+## v1.2.3の初期設定
 
 - Sort folders before files: **ON**（SettingsでOFFに変更可能）
 - Open To-Do tab at startup: **OFF**
@@ -150,7 +151,7 @@ MSYS2/UCRT64などを使いたい場合は、Settingsで任意のコマンドと
 - 外部から新規追加されたアイテムは末尾に留まり、`F5`やカラムクリックなどユーザーが明示したときに再ソート
 - ダウンロード中の`.crdownload`などは位置を動かさずSize/Modifiedを更新
 - `F12`で、選択状態に関係なく現在フォルダーにTerminalを開く
-- Copy/Cut → Paste後、今回のトップレベルdestination項目を選択状態で残す。次のPasteでは前回結果を引き継がず、今回の結果だけを選択
+- 通常ファイルのCopy/Cut → Paste後、今回のトップレベルdestination項目を選択状態で残す。次のPasteでは前回結果を引き継がず、今回の結果だけを選択
 - 背景のFerry右クリックメニューから **New Text Document** を作成し、そのままインラインRename可能
 
 - Explorerライクなラバーバンド（矩形）範囲選択（List / Grid、Ctrl / Shift / Ctrl+Shift、画面端autoscroll対応）
@@ -193,7 +194,7 @@ Windows管理のごみ箱をFerry内の仮想ビューとして表示します�
 
 ### Windows連携 / ファイル操作
 
-長時間のCopy/Moveは専用STA workerで実行し、FerryのWPF Dispatcherを塞ぎません。Ferry→FerryのD&Dでは受信側がDropを速やかに受理して制御を返し、その後もWindows Shell transferを継続するため、送受信側の両方を操作できます。
+通常ファイルの長時間のCopy/Moveは専用STA workerで実行し、FerryのWPF Dispatcherを塞ぎません。Ferry→FerryのD&Dでは受信側がDropを速やかに受理して制御を返し、その後もWindows Shell transferを継続するため、送受信側の両方を操作できます。
 
 - Copy / Cut / Paste
 - 同一フォルダーへのCopy→Pasteは、1件なら自動で`(1)`から始まる重複しない名前で複製し、複数件ならYes/No確認（既定はNo）。Cut→Pasteや別フォルダーへのコピーは従来どおり
@@ -204,6 +205,14 @@ Windows管理のごみ箱をFerry内の仮想ビューとして表示します�
 - Windows詳細Shellメニュー（複数選択を含む）
 - Windowsショートカット
 - アイコン / サムネイル
+
+### Outlookからの保存
+
+Outlookで添付ファイルまたはメール一覧の行を選び、`Ctrl+C` でコピーします。Ferryで保存先を開き、`Ctrl+V` を押すか、背景を右クリックして **Paste** を選びます。添付ファイルはList・Gridの余白や子フォルダーにもドロップできます。
+
+Outlookがファイルとして渡す項目に対応しています。共有リンクだけの添付は対象外です。仮想ファイルはコピー専用で、名前と形式は送信元とWindowsが決めます。大きなデータでは転送中に操作を待つことがあります。保存後に一覧を更新しますが、仮想ファイルを自動選択しません。
+
+[操作方法と対応範囲](docs/OUTLOOK_TRANSFERS_JA.md)
 
 ### ZIP
 
@@ -305,7 +314,7 @@ Make-PortableRelease.cmd
 を実行します。生成物は、
 
 ```text
-dist\Ferry-v1.2.2-win-portable.zip
+dist\Ferry-v1.2.3-win-portable.zip
 ```
 
 です。

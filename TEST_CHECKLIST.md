@@ -2,6 +2,13 @@
 
 Use this checklist for future changes on the Ferry v1.x line. v1.0.0 passed the separate 19-item Windows smoke test recorded in `docs/FINAL_SMOKE_TEST_RESULT_JA.md`; v1.0.1 added the usability checks below, and v1.0.2 adds the Ferry-owned ZIP regression checks.
 
+## Outlook transfers (v1.2.3)
+
+- [ ] Copy multiple attachments and paste into the active folder. Verify filenames and contents.
+- [ ] Copy a message row and paste it. Reopen the saved message and check its body and attachments.
+- [ ] Drop an attachment on the background and on a folder in List and Grid. Verify the destination and original.
+- [ ] Check cancellation, a name collision, normal copy/cut and same-folder duplication.
+
 ## Startup / navigation
 
 - [ ] `Portable\Run-Ferry.cmd` builds and starts Ferry when `Ferry.exe` is absent.

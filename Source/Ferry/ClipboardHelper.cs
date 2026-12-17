@@ -25,7 +25,7 @@ namespace Ferry
 
         public static bool CanPaste()
         {
-            return Clipboard.ContainsFileDropList();
+            return VirtualFileTransfer.ClipboardHasFiles() || Clipboard.ContainsFileDropList();
         }
 
         public static List<string> GetPasteSourcePaths()

@@ -1,0 +1,55 @@
+name: Release Ferry v1.2.3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - RELEASE_NOTES_v1.2.3.md
+      - .github/workflows/release-v1.2.3.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: startsWith(github.event.head_commit.message, 'Release Ferry v1.2.3')
+    uses: ./.github/workflows/validate-outlook.yml
+
+  release:
+    needs: validate
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Publish and verify the tested ZIP
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP_SHA256: ${{ needs.validate.outputs.zip_sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tag = 'v1.2.3'
+          $zip = 'Ferry-v1.2.3-win-portable.zip'
+          gh run download $env:GITHUB_RUN_ID --name ferry-verified-zip --dir dist
+          if ((Get-FileHash "dist/$zip").Hash -ne $env:ZIP_SHA256) { throw "Artifact hash mismatch" }
+
+          if (!(git tag --list $tag)) {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a $tag $env:GITHUB_SHA -m "Ferry v1.2.3"
+            git push origin "refs/tags/$tag"
+          }
+          if ((git rev-list -n 1 $tag) -ne $env:GITHUB_SHA) { throw "Unexpected tag target" }
+
+          $notes = Get-Content RELEASE_NOTES_v1.2.3.md -Raw -Encoding UTF8
+          "$notes`n## SHA-256`n`n    $env:ZIP_SHA256  $zip" | Set-Content release.md -Encoding utf8
+          gh release create $tag "dist/$zip" --verify-tag --latest --title "Ferry v1.2.3" --notes-file release.md
+          gh release download $tag --pattern $zip --dir published
+          if ((Get-FileHash "published/$zip").Hash -ne $env:ZIP_SHA256) { throw "Published asset hash mismatch" }
+          Write-Host "Verified published ZIP $env:ZIP_SHA256"
