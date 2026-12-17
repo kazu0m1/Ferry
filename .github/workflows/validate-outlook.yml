@@ -1,0 +1,23 @@
+name: Ferry Outlook transfer checks
+on:
+  push:
+    branches: [feature/v1.2.3-outlook-transfers]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build portable test package
+        shell: cmd
+        run: Make-PortableRelease.cmd
+      - name: Check normal file duplication
+        shell: cmd
+        run: |
+          "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:duplicates.exe tests\SameFolderDuplicateTests.cs
+          if errorlevel 1 exit /b 1
+          duplicates.exe Portable\Ferry.exe
