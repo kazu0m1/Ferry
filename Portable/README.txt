@@ -1,8 +1,14 @@
-Ferry v1.2.2 Portable
+Ferry v1.2.3-preview.1 Portable
 
 Ferry is a lightweight Windows 11 file manager inspired by GNOME Files (Nautilus).
 
-This release:
+Preview (use a separate folder for testing):
+- Copy file attachments or complete messages in Outlook and paste into a folder.
+- Drag attachments onto a folder or the background to copy them.
+- Requires Outlook to offer Windows file data. Links and text are not attachments.
+- Check the saved files before discarding any originals.
+
+Also included:
 - Copy and Paste one item into its own folder to create a numbered sibling, such as file (1).txt.
 - When several items would be duplicated in the same folder, Ferry asks for confirmation (default No).
 - The original items remain unchanged. Cut/Paste and copying to a different folder retain the usual Windows Shell behavior.
