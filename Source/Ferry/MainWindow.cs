@@ -46,6 +46,7 @@ namespace Ferry
         private CancellationTokenSource archiveCancellation;
         private ArchiveProgressInfo archiveProgressInfo;
         private bool archiveOperationActive;
+        private bool virtualCopyActive;
         private string archiveOperationLabel;
         private bool closeAfterArchiveCancellation;
         private DispatcherTimer transientStatusTimer;
@@ -2001,6 +2002,11 @@ namespace Ferry
         private void ViewDragOver(ItemsControl view, TabState state, DragEventArgs e)
         {
             TabViewContext ctx = state != null && contexts.ContainsKey(state.Id) ? contexts[state.Id] : null;
+            if (virtualCopyActive)
+            {
+                if (ctx != null) ClearDropTargetHighlight(ctx);
+                e.Effects = DragDropEffects.None; e.Handled = true; return;
+            }
             if (state != null && !state.IsRecycleBin &&
                 VirtualFileTransfer.HasFiles(e.Data as System.Runtime.InteropServices.ComTypes.IDataObject))
             {
@@ -2043,22 +2049,14 @@ namespace Ferry
             try
             {
                 e.Effects = DragDropEffects.None;
-                if (ctx == null || state.IsRecycleBin) return;
+                if (ctx == null || state.IsRecycleBin || virtualCopyActive) return;
                 string destination = ResolveDropDestination(view, state, e.GetPosition(view));
                 var data = e.Data as System.Runtime.InteropServices.ComTypes.IDataObject;
                 if (VirtualFileTransfer.HasFiles(data))
                 {
                     if ((e.AllowedEffects & DragDropEffects.Copy) == 0) return;
-                    InvalidateRenameUndo();
-                    try
-                    {
-                        if (VirtualFileTransfer.CopyToFolder(data, destination))
-                            e.Effects = DragDropEffects.Copy;
-                    }
-                    finally
-                    {
-                        if (contexts.ContainsKey(state.Id)) ScheduleFolderRefresh(state);
-                    }
+                    if (ReceiveVirtualFiles(state, destination, data))
+                        e.Effects = DragDropEffects.Copy;
                     return;
                 }
                 string[] files = e.Data.GetData(DataFormats.FileDrop) as string[]; if (files == null || files.Length == 0) return;
@@ -3442,19 +3440,36 @@ namespace Ferry
             List<string> paths = GetSelectedPaths(state); if (paths.Count == 0) return; InvalidateRenameUndo(); try { if (permanent) ShellFileOperations.DeletePermanently(paths); else ShellFileOperations.DeleteToRecycleBin(paths); ScheduleFolderRefresh(state); } catch (Exception ex) { MessageBox.Show(this, ex.Message, "Ferry", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
 
+        // Shell conflict dialogs may pump Dispatcher messages. Pin the original
+        // destination, reject nested transfers, and refresh even after a partial copy.
+        private bool ReceiveVirtualFiles(TabState state, string destination,
+            System.Runtime.InteropServices.ComTypes.IDataObject dragData)
+        {
+            virtualCopyActive = true;
+            try
+            {
+                InvalidateRenameUndo();
+                contexts[state.Id].PasteFeedback = null;
+                return dragData == null ? VirtualFileTransfer.Paste(destination)
+                    : VirtualFileTransfer.CopyToFolder(dragData, destination);
+            }
+            finally
+            {
+                virtualCopyActive = false;
+                ScheduleFolderRefresh(state);
+            }
+        }
+
         private void Paste(TabState state)
         {
-            if (state == null || state.IsRecycleBin || !contexts.ContainsKey(state.Id)) return;
+            if (virtualCopyActive || state == null || state.IsRecycleBin || !contexts.ContainsKey(state.Id)) return;
             TabViewContext ctx = contexts[state.Id];
             PasteFeedbackSession feedback = null;
             try
             {
                 if (VirtualFileTransfer.ClipboardHasFiles())
                 {
-                    InvalidateRenameUndo();
-                    ctx.PasteFeedback = null;
-                    VirtualFileTransfer.Paste(state.CurrentPath);
-                    if (contexts.ContainsKey(state.Id)) ScheduleFolderRefresh(state);
+                    ReceiveVirtualFiles(state, state.CurrentPath, null);
                     return;
                 }
                 List<string> sourcePaths = ClipboardHelper.GetPasteSourcePaths();
@@ -4091,7 +4106,7 @@ namespace Ferry
 
         private void OnClosing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            if (ShellFileOperations.IsTransferActive)
+            if (virtualCopyActive || ShellFileOperations.IsTransferActive)
             {
                 MessageBox.Show(
                     this,

@@ -159,6 +159,54 @@ internal static class VirtualFileTests
         throw new IOException("No file produced: " + path);
     }
 
+    private static DragEventArgs RaiseDrop(UIElement view, RoutedEvent route, DragDropEffects allowed)
+    {
+        var args = (DragEventArgs)Activator.CreateInstance(typeof(DragEventArgs),
+            BindingFlags.NonPublic | BindingFlags.Instance, null,
+            new object[] { Clipboard.GetDataObject(), DragDropKeyStates.None, allowed, view, new Point(15, 250) }, null);
+        args.RoutedEvent = route;
+        view.RaiseEvent(args);
+        return args;
+    }
+
+    private static void TestWindow(Assembly assembly, string root)
+    {
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        Type windowType = assembly.GetType("Ferry.MainWindow", true);
+        var window = (Window)Activator.CreateInstance(windowType, new object[] { null, root });
+        try
+        {
+            window.Show();
+            Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(delegate { }));
+            var state = windowType.GetProperty("ActiveState", flags).GetValue(window, null);
+            var context = windowType.GetProperty("ActiveContext", flags).GetValue(window, null);
+            var mail = new VirtualSource(TYMED.TYMED_ISTREAM, "received.eml");
+            Marshal.ThrowExceptionForHR(OleSetClipboard(mail));
+            windowType.GetMethod("Paste", flags).Invoke(window, new object[] { state });
+            WaitForFile(Path.Combine(root, "received.eml"));
+            Assert(mail.Renders > 0, "live tab Paste handler saves a message stream");
+
+            foreach (string field in new string[] { "ListView", "GridView" })
+            {
+                var view = (UIElement)context.GetType().GetField(field, flags).GetValue(context);
+                var source = new VirtualSource(TYMED.TYMED_ISTREAM, field + ".bin");
+                Marshal.ThrowExceptionForHR(OleSetClipboard(source));
+                var denied = RaiseDrop(view, DragDrop.DropEvent, DragDropEffects.Move);
+                Assert(denied.Handled && denied.Effects == DragDropEffects.None && source.Renders == 0,
+                    field + " rejects move-only offers");
+                var over = RaiseDrop(view, DragDrop.DragOverEvent, DragDropEffects.Copy | DragDropEffects.Move);
+                Assert(over.Handled && over.Effects == DragDropEffects.Copy && source.Renders == 0,
+                    field + " advertises copy without rendering");
+                var dropped = RaiseDrop(view, DragDrop.DropEvent, DragDropEffects.Copy | DragDropEffects.Move);
+                WaitForFile(Path.Combine(root, field + ".bin"));
+                Assert(dropped.Handled && dropped.Effects == DragDropEffects.Copy && source.Renders > 0,
+                    field + " routed Drop saves into current directory");
+            }
+        }
+        finally { window.Close(); app.Shutdown(); }
+    }
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -212,6 +260,7 @@ internal static class VirtualFileTests
             Assert(!File.Exists(Path.Combine(root, "添付.txt")) &&
                 Convert.ToBase64String(File.ReadAllBytes(dropped)) == Convert.ToBase64String(VirtualSource.Payload(0)) &&
                 (drag.LastEffect & 2) == 0, "exact drop bytes in child and no source move");
+            TestWindow(assembly, Directory.CreateDirectory(Path.Combine(root, "ui")).FullName);
             Console.WriteLine("ALL VIRTUAL FILE TESTS PASS");
         }
         finally
