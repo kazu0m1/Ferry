@@ -9,7 +9,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build portable test package
@@ -26,11 +26,21 @@ jobs:
         timeout-minutes: 3
         run: |
           set "FX=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
-          "%FX%\csc.exe" /nologo /codepage:65001 /out:virtual-tests.exe /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" tests\VirtualFileTests.cs
+          "%FX%\csc.exe" /nologo /codepage:65001 /out:virtual-tests.exe /r:"%FX%\System.Xaml.dll" /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" tests\VirtualFileTests.cs
           if errorlevel 1 exit /b 1
           virtual-tests.exe Portable\Ferry.exe
+      - name: Verify the portable preview before uploading
+        shell: pwsh
+        run: |
+          $dir = "dist/Ferry-v1.2.3-preview.1-win-portable"
+          $exe = Get-Item "$dir/Ferry.exe"
+          if ($exe.VersionInfo.ProductVersion -ne '1.2.3-preview.1') { throw "Incorrect preview version" }
+          if ((Get-FileHash $exe.FullName).Hash -ne (Get-FileHash 'Portable/Ferry.exe').Hash) { throw "Build mismatch" }
+          if (!(Test-Path "$dir/OUTLOOK_TRANSFERS_JA.md")) { throw "Test guide missing" }
+          if (Test-Path "$dir/config/settings.json") { throw "Unexpected settings in portable build" }
+          Write-Host "Ferry.exe SHA256 $((Get-FileHash $exe.FullName).Hash)"
       - name: Upload portable preview
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Ferry-v1.2.3-preview.1-win-portable
           path: dist/Ferry-v1.2.3-preview.1-win-portable/

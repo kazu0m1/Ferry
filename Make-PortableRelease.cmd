@@ -19,6 +19,9 @@ copy /y "Portable\Ferry.exe" "%STAGE%\Ferry.exe" >nul
 copy /y "LICENSE.txt" "%STAGE%\LICENSE.txt" >nul
 copy /y "Portable\README.txt" "%STAGE%\README.txt" >nul
 
+copy /y "docs\OUTLOOK_TRANSFERS_JA.md" "%STAGE%\OUTLOOK_TRANSFERS_JA.md" >nul
+if errorlevel 1 exit /b 1
+
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^
   "Compress-Archive -Path '%STAGE%\*' -DestinationPath '%ZIP%' -CompressionLevel Optimal -Force"
 if errorlevel 1 (
