@@ -21,3 +21,17 @@ jobs:
           "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /out:duplicates.exe tests\SameFolderDuplicateTests.cs
           if errorlevel 1 exit /b 1
           duplicates.exe Portable\Ferry.exe
+      - name: Exercise virtual paste and drop through real Windows Shell
+        shell: cmd
+        timeout-minutes: 3
+        run: |
+          set "FX=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
+          "%FX%\csc.exe" /nologo /codepage:65001 /out:virtual-tests.exe /r:"%FX%\WPF\WindowsBase.dll" /r:"%FX%\WPF\PresentationCore.dll" /r:"%FX%\WPF\PresentationFramework.dll" tests\VirtualFileTests.cs
+          if errorlevel 1 exit /b 1
+          virtual-tests.exe Portable\Ferry.exe
+      - name: Upload portable preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ferry-v1.2.3-preview.1-win-portable
+          path: dist/Ferry-v1.2.3-preview.1-win-portable/
+          if-no-files-found: error
