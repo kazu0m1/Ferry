@@ -6,7 +6,7 @@ Ferry brings a focused, GNOME Files (Nautilus)-inspired file-management workflow
 
 If you move between Linux and Windows and find yourself missing Nautilus — its direct navigation, useful folder item counts, quick filename search, and comfortable bulk rename — Ferry is built for that gap.
 
-> **Current release:** v1.2.2  
+> **Current release:** v1.2.3
 > **Platform:** Windows 11  
 > **Runtime:** .NET Framework 4.8 / WPF  
 > **License:** MIT
@@ -15,7 +15,7 @@ If you move between Linux and Windows and find yourself missing Nautilus — its
 
 ## Download
 
-**[Download Ferry v1.2.2 for Windows (portable ZIP)](https://github.com/kazu0m1/Ferry/releases/latest/download/Ferry-v1.2.2-win-portable.zip)**
+**[Download Ferry v1.2.3 for Windows (portable ZIP)](https://github.com/kazu0m1/Ferry/releases/latest/download/Ferry-v1.2.3-win-portable.zip)**
 
 No installer is required. Extract the ZIP and run `Ferry.exe`.
 
@@ -50,11 +50,12 @@ Ferry is deliberately small in scope. It does not try to become an all-in-one du
 - **Tabs** — lightweight tabbed browsing with drag reordering
 - **To-Do scratchpad** — a numbered To-Do / Memo view for quick tasks, command notes, and other plain-text working notes
 - **Windows integration** — Recycle Bin, Shell context menu, Properties, shortcuts, thumbnails, drag & drop
-- **Responsive long transfers** — large Windows Shell Copy/Move operations keep Ferry responsive; Ferry-to-Ferry D&D releases both windows while the target transfer continues
+- **Responsive long transfers** — ordinary large file transfers keep Ferry responsive and Ferry-to-Ferry D&D releases both windows while the target transfer continues
 - **Removable-drive lifecycle** — drives connected after Ferry starts appear automatically, and safe eject releases affected tabs/watchers before removal
 - **Portable-device recognition** — connected MTP/Android devices appear in the Sidebar and open in Windows Explorer for occasional file transfer
 - **Explorer-compatible drag & drop** — confirmed Move drops from Ferry to Windows Explorer complete as moves rather than leaving the source behind
-- **Paste result feedback** — after Copy/Cut → Paste, the destination items from the current operation remain selected so you can immediately see what was pasted
+- **Outlook** — paste attachments or whole messages, or drop attachments into a folder
+- **Paste result feedback** — after ordinary file Copy/Cut → Paste, the destination items from the current operation remain selected so you can immediately see what was pasted
 - **Same-folder duplicates** — Copy then Paste in the same folder creates numbered siblings (`name (1).ext`); multiple duplicates require a Yes/No confirmation
 - **ZIP workflow** — Ferry-owned ZIP create/extract with accurate progress, ETA, Cancel, conflict handling, and safety checks
 - **Portable settings** — small human-readable JSON, no private database, no telemetry
@@ -99,7 +100,7 @@ GNOME® is a registered trademark of the GNOME Foundation. Ferry is not affiliat
 
 ### Option A — prebuilt portable release
 
-1. Download `Ferry-v1.2.2-win-portable.zip` using the **Download** link above.
+1. Download `Ferry-v1.2.3-win-portable.zip` using the **Download** link above.
 2. Extract it to a folder of your choice.
 3. Run `Ferry.exe`.
 
@@ -156,7 +157,7 @@ A custom terminal command and arguments can be set in **Settings**.
 - Multi-selection actions: `Enter` opens all selected items; dragging any already-selected item preserves and drags the full selected set
 - New items detected from outside Ferry stay at the bottom until the user explicitly refreshes or sorts; metadata such as an active download's size can continue updating in place
 - `F12` opens a terminal in the current Ferry folder regardless of item selection
-- After Copy/Cut → Paste, the top-level destination items from the current operation remain selected; a later Paste replaces the previous result selection
+- After ordinary file Copy/Cut → Paste, the top-level destination items from the current operation remain selected; a later Paste replaces the previous result selection
 
 - Explorer-style rubber-band/marquee selection in List and Grid views, including Ctrl / Shift / Ctrl+Shift semantics and edge autoscroll
 - Visible Selection Anchor indicator for predictable Shift-range behavior
@@ -215,7 +216,7 @@ Windows remains the authority for Recycle Bin storage and operations.
 
 Ferry delegates Windows-owned behavior where practical:
 
-Long Copy/Move operations are executed on a dedicated STA worker while Ferry's WPF Dispatcher remains responsive. Ferry-to-Ferry drops return promptly so both the sending and receiving Ferry windows remain usable during the transfer.
+Long file-path Copy/Move operations are executed on a dedicated STA worker while Ferry's WPF Dispatcher remains responsive. Ferry-to-Ferry drops return promptly so both the sending and receiving Ferry windows remain usable during the transfer.
 
 - New Text Document from Ferry's lightweight background context menu
 - Copy / Cut / Paste
@@ -230,6 +231,12 @@ Long Copy/Move operations are executed on a dedicated STA worker while Ferry's W
 - icons and thumbnails
 
 Dragging files back into the same folder is treated as a no-op. Actionable destination folders are highlighted during drag-over.
+
+### Save Outlook attachments and messages
+
+Select attachments or message rows in Outlook and press `Ctrl+C`. Open the destination folder in Ferry and press `Ctrl+V` or choose **Paste** from the background menu. You can also drop attachments on a folder or the background in List or Grid view.
+
+Outlook must offer the items as files. Link-only attachments are excluded. Virtual transfers are copy-only. Windows and the provider determine the filenames and formats. Large items can take time to render. Ferry refreshes the folder without automatically selecting virtual files.
 
 ### ZIP
 
@@ -335,7 +342,7 @@ Make-PortableRelease.cmd
 This creates:
 
 ```text
-dist\Ferry-v1.2.2-win-portable.zip
+dist\Ferry-v1.2.3-win-portable.zip
 ```
 
 ## Repository layout
@@ -352,7 +359,7 @@ Ferry/
 ├─ Ferry_SPEC_v1.2.md            current v1.2 release specification
 ├─ Ferry_SPEC_v1.0.md            historical v1.0 baseline
 ├─ TEST_CHECKLIST.md             regression checklist
-├─ RELEASE_NOTES_v1.2.2.md       Current release notes
+├─ RELEASE_NOTES_v1.2.3.md       Current release notes
 ├─ CHANGELOG.md
 ├─ LICENSE.txt
 ├─ README.md

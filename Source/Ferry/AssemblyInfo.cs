@@ -12,4 +12,4 @@ using System.Windows;
 [assembly: AssemblyVersion("1.2.3.0")]
 [assembly: AssemblyFileVersion("1.2.3.0")]
 
-[assembly: AssemblyInformationalVersion("1.2.3-preview.1")]
+[assembly: AssemblyInformationalVersion("1.2.3")]

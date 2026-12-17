@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.3 — 2026-12-17
+
+- Paste Outlook file attachments and entire messages into the current folder.
+- Drop attachments on the background or a child folder in List and Grid views.
+- Copy virtual files through the Windows Shell and respect copy-only drag sources.
+- Cover virtual file transfers in Windows regression tests and align the Visual Studio project with Build.cmd.
+
 ## v1.2.2 — 2026-10-11
 
 - Copy/Paste in the same folder now creates a numbered sibling (`name (1).ext`, `name (2).ext`, etc.) for files and directories without modifying originals.
